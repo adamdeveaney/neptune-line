@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Neptune Line — Cozy Space-Train Roguelite</title>
+  <link rel="stylesheet" href="src/css/main.css">
+</head>
+<body>
+
+  <!-- ===================== TITLE & HANGAR SCREEN ===================== -->
+  <div id="screen-title">
+    <div class="title-container">
+      <div class="title-hero">
+        <div>
+          <h1 class="game-logo">THE NEPTUNE LINE</h1>
+          <div class="game-subtitle">Venus Cloudport → Earth → Mars → Jupiter &amp; Saturn Moons → Uranus → Neptune Terminus</div>
+        </div>
+        <div class="title-meta-box">
+          <div id="title-starlight" class="starlight-pill">★ 0 Guild Starlight</div>
+          <div id="title-stats" class="tiny-muted"></div>
+        </div>
+      </div>
+
+      <div class="title-actions">
+        <button class="btn btn-gold btn-lg" onclick="NL.Engine.startNewRun()">🚆 Depart Venus Cloudport (New Run)</button>
+        <div id="resume-wrap" class="hidden"></div>
+        <button id="btn-sandbox" class="btn" onclick="NL.Engine.toggleSandboxUnlock()" title="Toggle instant access to all locomotives including The Cobalt Chicken">🔒 Free-Play Hangar: OFF</button>
+      </div>
+
+      <div class="section-heading">
+        <span>1 · Choose Persistent Captain (Retains Rank, XP &amp; Miles Across Runs)</span>
+        <span class="tiny-muted">Controls: W/S Throttle · Space Vent · E Shield · H Whistle · 1-8 Cars</span>
+      </div>
+      <div id="captain-grid" class="grid-4"></div>
+
+      <div class="section-heading">
+        <span>2 · Choose Space-Train Locomotive (Unlock Higher Tiers with Guild Starlight)</span>
+        <span class="tiny-muted">Click an unlocked locomotive to test its horn!</span>
+      </div>
+      <div id="loco-grid" class="grid-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN GAMEPLAY SCREEN ===================== -->
+  <div id="screen-game" class="hidden">
+    <!-- Top Sol Route & Resource Bar -->
+    <div id="top-hud">
+      <div class="hud-left">
+        <img id="hud-cap-mini" src="assets/captains/mira.png" alt="Captain">
+        <div>
+          <div id="hud-act-label">ACT I · THE INNER CORRIDOR</div>
+          <div id="route-nodes"></div>
+        </div>
+      </div>
+
+      <div class="hud-resources">
+        <span id="hud-credits" class="res-pill gold-txt" title="Sol Credits">₵ 95</span>
+        <span id="hud-provisions" class="res-pill" title="Dining Provisions">🍜 6</span>
+        <span id="hud-comfort" class="res-pill cyan-txt" title="Passenger Comfort & Morale">☺ 82%</span>
+        <span id="hud-starlight" class="res-pill gold-txt" title="Guild Starlight earned this run">★ +0</span>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="btn btn-sm" onclick="NL.Engine.toggleMute()">🎵 Jazz On</button>
+        <button class="btn btn-sm" onclick="NL.Engine.returnToTitle()">🏠 Hangar</button>
+      </div>
+    </div>
+
+    <!-- High-Res Pixel Art Space-Train Viewport -->
+    <div id="viewport-wrap">
+      <canvas id="train-canvas"></canvas>
+      <div id="leg-progress-overlay">
+        <div id="leg-dest-label">DOCKED AT VENUS CLOUDPORT</div>
+        <div class="leg-bar-track"><div id="leg-progress-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Engineer's Cab Console (Shown During Transit) -->
+    <div id="cab-console" class="hidden">
+      <div class="cab-top-grid">
+        <!-- Throttle Lever -->
+        <div class="cab-box">
+          <div class="cab-label">
+            <span>Throttle <span class="keycap">W/S</span></span>
+            <span id="throttle-readout" class="throttle-mode">60% · CRUISE</span>
+          </div>
+          <input id="throttle-slider" type="range" min="0" max="125" value="60" oninput="NL.Engine.setThrottle(this.value / 100)">
+          <div class="notch-row">
+            <button class="btn" onclick="NL.Engine.setThrottle(0)">Idle</button>
+            <button class="btn" onclick="NL.Engine.setThrottle(0.60)">Cruise</button>
+            <button class="btn" onclick="NL.Engine.setThrottle(0.95)">Burn</button>
+            <button class="btn btn-warn" onclick="NL.Engine.setThrottle(1.25)">Overdrive</button>
+          </div>
+        </div>
+
+        <!-- Core Locomotive Gauges -->
+        <div class="cab-box">
+          <div class="gauges-grid">
+            <div class="gauge-item">
+              <div class="gauge-head"><span>⚡ Velocity</span><strong id="val-speed">0 km/s</strong></div>
+              <div class="gauge-track"><div id="bar-speed" class="gauge-fill speed"></div></div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-head"><span>🔥 Reactor Heat</span><strong id="val-heat">12° / 100°</strong></div>
+              <div class="gauge-track"><div id="bar-heat" class="gauge-fill heat"></div></div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-head"><span>⛽ Deuterium Fuel</span><strong id="val-fuel">120 / 120</strong></div>
+              <div class="gauge-track"><div id="bar-fuel" class="gauge-fill fuel"></div></div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-head"><span>🔩 Hull Integrity</span><strong id="val-hull">100 / 100</strong></div>
+              <div class="gauge-track"><div id="bar-hull" class="gauge-fill hull"></div></div>
+            </div>
+            <div class="gauge-item" style="grid-column: 1 / -1;">
+              <div class="gauge-head"><span>🛡️ Mag-Deflector Shield</span><strong id="val-shield">100 / 100</strong></div>
+              <div class="gauge-track"><div id="bar-shield" class="gauge-fill shield"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Cab Controls -->
+        <div class="cab-box">
+          <div class="cab-actions-col">
+            <button id="btn-shield" class="btn btn-cyan btn-full" onclick="NL.Engine.pulseShield()">🛡️ Deflector Shield <span class="keycap">E</span></button>
+            <button id="btn-vent" class="btn" onclick="NL.Engine.ventCoolant()">❄️ Vent Coolant <span class="keycap">Space</span></button>
+            <button id="btn-whistle" class="btn btn-gold" onclick="NL.Engine.blowWhistle()">🎺 Horn / Salute <span class="keycap">H</span></button>
+            <button id="btn-pace" class="btn btn-sm" onclick="NL.Engine.setPace(NL.Engine.getRun().pace > 1.1 ? 1.0 : 1.5)">⏱ Pace: 1×</button>
+            <button id="btn-pause" class="btn btn-sm" onclick="NL.Engine.togglePause()">⏸ Pause [P]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Coupled Train Cars + Live Cab Log -->
+      <div class="cab-bottom-bar">
+        <div id="car-strip"></div>
+        <div id="cab-log-line">Cruising smoothly along the Sol mag-rails.</div>
+      </div>
+    </div>
+
+    <!-- Station Dock Panel (Shown While Docked at a Planet/Moon) -->
+    <div id="station-panel"></div>
+
+    <!-- Hurdle / Victory / Run End Modal -->
+    <div id="modal-overlay" class="hidden">
+      <div id="modal-box"></div>
+    </div>
+  </div>
+
+  <!-- Game Modules -->
+  <script src="src/js/data.js"></script>
+  <script src="src/js/state.js"></script>
+  <script src="src/js/audio.js"></script>
+  <script src="src/js/renderer.js"></script>
+  <script src="src/js/engine.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      NL.Engine.init();
+    });
+  </script>
+</body>
+</html>

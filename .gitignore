@@ -1,0 +1,6 @@
+# OS & Temp
+.DS_Store
+Thumbs.db
+*_raw.png
+__pycache__/
+*.pyc
