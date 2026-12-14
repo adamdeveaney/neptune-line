@@ -26,6 +26,7 @@
         <button class="btn btn-gold btn-lg" onclick="NL.Engine.startNewRun()">🚆 Depart Venus Cloudport (New Run)</button>
         <div id="resume-wrap" class="hidden"></div>
         <button id="btn-sandbox" class="btn" onclick="NL.Engine.toggleSandboxUnlock()" title="Toggle instant access to all locomotives including The Cobalt Chicken">🔒 Free-Play Hangar: OFF</button>
+        <a class="btn" href="ArtGallery.html" title="Inspect all isometric stations, interiors, modular upgrades & full-body characters">🎨 Isometric Art Studio</a>
       </div>
 
       <div class="section-heading">
@@ -62,14 +63,24 @@
       </div>
 
       <div class="hud-right">
+        <a class="btn btn-sm" href="ArtGallery.html" target="_blank" title="Open Isometric Art Studio">🎨 Art</a>
         <button id="btn-mute" class="btn btn-sm" onclick="NL.Engine.toggleMute()">🎵 Jazz On</button>
         <button class="btn btn-sm" onclick="NL.Engine.returnToTitle()">🏠 Hangar</button>
       </div>
     </div>
 
-    <!-- High-Res Pixel Art Space-Train Viewport -->
+    <!-- High-Res Pixel Art Space-Train Viewport (Side Track + Isometric Station / Car Interiors!) -->
     <div id="viewport-wrap">
       <canvas id="train-canvas"></canvas>
+      <!-- Isometric Scene Overlay (Stations, Engineer's Cab, & Walkable Car Interiors + Modular Upgrades + Full-Body Characters) -->
+      <div id="iso-overlay" class="hidden">
+        <img id="iso-bg" class="iso-bg" alt="Isometric Scene">
+        <img id="iso-upgrade" class="iso-upgrade hidden" alt="Modular Upgrade">
+        <div id="iso-chars" class="iso-chars"></div>
+        <div id="iso-caption" class="iso-caption"></div>
+      </div>
+      <!-- Camera View Switcher Bar -->
+      <div id="view-switcher"></div>
       <div id="leg-progress-overlay">
         <div id="leg-dest-label">DOCKED AT VENUS CLOUDPORT</div>
         <div class="leg-bar-track"><div id="leg-progress-fill"></div></div>

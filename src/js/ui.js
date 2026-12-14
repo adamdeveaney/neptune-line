@@ -4,6 +4,37 @@ window.NL = window.NL || {};
 NL.UI = (function () {
   let eng = null;
   let activeStationTab = 'services'; // 'services' | 'yard' | 'passengers' | 'lounge'
+  let activeViewMode = 'auto'; // 'auto' | 'track' | 'iso_station' | 'cab' | 'bar' | 'dining' | 'sleeper'
+  let lastPhase = null;
+
+  const ISO_STATION_ART = {
+    venus: 'assets/stations/venus_cloudport_iso.png',
+    earth: 'assets/stations/venus_cloudport_iso.png',
+    mars: 'assets/stations/venus_cloudport_iso.png',
+    ceres_hurdle: 'assets/stations/venus_cloudport_iso.png',
+    io: 'assets/stations/titan_docks_iso.png',
+    europa: 'assets/stations/titan_docks_iso.png',
+    ganymede: 'assets/stations/titan_docks_iso.png',
+    titan: 'assets/stations/titan_docks_iso.png',
+    enceladus: 'assets/stations/titan_docks_iso.png',
+    cassini_hurdle: 'assets/stations/titan_docks_iso.png',
+    miranda: 'assets/stations/neptune_terminus_iso.png',
+    titania: 'assets/stations/neptune_terminus_iso.png',
+    proteus: 'assets/stations/neptune_terminus_iso.png',
+    triton_terminus: 'assets/stations/neptune_terminus_iso.png'
+  };
+
+  const ISO_INTERIOR_ART = {
+    cab:     { bg: 'assets/interiors/engine_cab_iso.png', label: 'Locomotive Engineer’s Cab · Iso Cutaway' },
+    bar:     { bg: 'assets/interiors/bar_car_iso.png',    upgrade: 'assets/upgrades/bar_neon_counter_lv3.png',    label: 'Jazz Bar Car · Iso Cutaway' },
+    dining:  { bg: 'assets/interiors/dining_car_iso.png', upgrade: 'assets/upgrades/dining_ramen_galley_lv3.png', label: 'Dining Car · Iso Cutaway' },
+    sleeper: { bg: 'assets/interiors/sleeper_car_iso.png',upgrade: 'assets/upgrades/sleeper_star_berth_lv3.png',  label: 'Sleeper Car · Iso Cutaway' }
+  };
+
+  function getCaptainFullSprite(capId) {
+    if (capId === 'kaelen') return 'assets/characters/captains/kaelen_full.png';
+    return 'assets/characters/captains/mira_full.png';
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -110,14 +141,117 @@ NL.UI = (function () {
     },
 
     // --- MAIN GAME VIEW ---
+    setViewMode(mode) {
+      activeViewMode = mode;
+      NL.Audio.playClick();
+      const run = eng.getRun();
+      const meta = eng.getMeta();
+      if (run) this.renderIsoViewport(run);
+    },
+
+    renderIsoViewport(run) {
+      const station = NL.STATIONS[run.stationIndex] || NL.STATIONS[0];
+      const switcher = $('view-switcher');
+      const isoEl = $('iso-overlay');
+      if (!switcher || !isoEl) return;
+
+      // Reset default mode cleanly when phase switches between Station <-> Transit
+      if (lastPhase !== run.phase) {
+        lastPhase = run.phase;
+        activeViewMode = run.phase === 'station' ? 'iso_station' : 'track';
+      }
+
+      const mode = activeViewMode === 'auto'
+        ? (run.phase === 'station' ? 'iso_station' : 'track')
+        : activeViewMode;
+
+      // Build dynamic camera pills for Side Track, Iso Station (when docked), Engine Cab, and coupled interior cars!
+      const pills = [];
+      if (run.phase === 'station') {
+        pills.push({ id: 'iso_station', label: '🏛️ Iso Station' });
+      }
+      pills.push({ id: 'track', label: '🚆 Side Track' });
+      pills.push({ id: 'cab', label: '🎛️ Cab' });
+      ['bar', 'dining', 'sleeper'].forEach(ct => {
+        if ((run.cars || []).some(c => c.type === ct)) {
+          const def = NL.CAR_TYPES[ct];
+          pills.push({ id: ct, label: `${def.icon} ${def.short}` });
+        }
+      });
+
+      switcher.innerHTML = pills.map(p =>
+        `<button class="view-pill ${mode === p.id ? 'active' : ''}" onclick="NL.UI.setViewMode('${p.id}')">${p.label}</button>`
+      ).join('');
+
+      if (mode === 'track') {
+        isoEl.classList.add('hidden');
+        return;
+      }
+
+      isoEl.classList.remove('hidden');
+      const bgEl = $('iso-bg');
+      const upgEl = $('iso-upgrade');
+      const charsEl = $('iso-chars');
+      const capEl = $('iso-caption');
+
+      const capSprite = getCaptainFullSprite(run.captainId);
+
+      if (mode === 'iso_station') {
+        bgEl.src = ISO_STATION_ART[station.id] || 'assets/stations/venus_cloudport_iso.png';
+        upgEl.classList.add('hidden');
+        // Show Captain + platform passengers/stranger standing on the isometric concourse!
+        const visitor = station.act === 1
+          ? 'assets/characters/passengers/tourist_full.png'
+          : station.act === 2
+          ? 'assets/characters/passengers/jazzman_full.png'
+          : 'assets/characters/strangers/hooded_drifter_full.png';
+        charsEl.innerHTML = `
+          <img class="iso-char" src="${capSprite}" style="left:21%;bottom:9%;height:43%" alt="Captain">
+          <img class="iso-char" src="${visitor}" style="left:36%;bottom:16%;height:38%" alt="Traveler">
+          ${!run.encounterDone ? `<img class="iso-char" src="assets/characters/strangers/hooded_drifter_full.png" style="left:46%;bottom:26%;height:32%;opacity:0.95" alt="Stranger">` : ''}
+        `;
+        capEl.textContent = `${station.name.toUpperCase()} · ISOMETRIC PLATFORM VIEW`;
+      } else {
+        const info = ISO_INTERIOR_ART[mode] || ISO_INTERIOR_ART.cab;
+        bgEl.src = info.bg;
+        const carObj = (run.cars || []).find(c => c.type === mode);
+        const showUpgrade = !!(info.upgrade && carObj && carObj.level >= 2);
+        upgEl.classList.toggle('hidden', !showUpgrade);
+        if (showUpgrade) upgEl.src = info.upgrade;
+
+        // Place full-body characters inside the isometric room!
+        if (mode === 'cab') {
+          charsEl.innerHTML = `<img class="iso-char" src="${capSprite}" style="left:45%;bottom:22%;height:38%" alt="Captain">`;
+        } else if (mode === 'bar') {
+          charsEl.innerHTML = `
+            <img class="iso-char" src="${capSprite}" style="left:37%;bottom:30%;height:35%" alt="Captain">
+            <img class="iso-char" src="assets/characters/passengers/jazzman_full.png" style="left:55%;bottom:22%;height:35%" alt="Miles">
+          `;
+        } else if (mode === 'dining') {
+          charsEl.innerHTML = `
+            <img class="iso-char" src="${capSprite}" style="left:42%;bottom:26%;height:35%" alt="Captain">
+            <img class="iso-char" src="assets/characters/passengers/tourist_full.png" style="left:52%;bottom:34%;height:32%" alt="Lady Mireille">
+          `;
+        } else {
+          charsEl.innerHTML = `
+            <img class="iso-char" src="${capSprite}" style="left:42%;bottom:26%;height:35%" alt="Captain">
+            <img class="iso-char" src="assets/characters/strangers/hooded_drifter_full.png" style="left:56%;bottom:34%;height:32%" alt="Stranger">
+          `;
+        }
+        const lvlTxt = carObj ? ` · Lv.${carObj.level}${showUpgrade ? ' (MODULAR UPGRADE INSTALLED)' : ' (Upgrade to Lv.2+ for Modular Prop)'}` : '';
+        capEl.textContent = `${info.label.toUpperCase()}${lvlTxt}`;
+      }
+    },
+
     renderGameView(run, meta) {
       this.syncAudioButton(meta.muted);
       const st = NL.computeTrainStats(run, meta);
       const station = NL.STATIONS[run.stationIndex] || NL.STATIONS[0];
       const nextSt = NL.STATIONS[Math.min(NL.STATIONS.length - 1, run.stationIndex + 1)];
 
-      // 1. Top Sol Route Bar
+      // 1. Top Sol Route Bar & Isometric Viewport Switcher
       this.renderRouteBar(run);
+      this.renderIsoViewport(run);
 
       // 2. Toggle Cab vs Station Dock vs Hurdle vs End Screen
       $('cab-console').classList.toggle('hidden', run.phase !== 'transit');

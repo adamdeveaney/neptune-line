@@ -394,6 +394,92 @@ html, body {
   height: 100%;
 }
 
+/* Isometric Station & Train Car Interior Overlay */
+#iso-overlay {
+  position: absolute;
+  inset: 0;
+  background: #060914;
+  overflow: hidden;
+  z-index: 5;
+}
+.iso-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  image-rendering: pixelated;
+}
+.iso-upgrade {
+  position: absolute;
+  width: 22%;
+  max-width: 240px;
+  right: 14%;
+  bottom: 12%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+  z-index: 6;
+}
+.iso-chars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+.iso-char {
+  position: absolute;
+  height: 44%;
+  max-height: 220px;
+  bottom: 9%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.78));
+}
+.iso-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 8;
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(240, 194, 100, 0.45);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #ffe8a8;
+}
+
+/* Floating Camera View Switcher (Side Track / Iso Station / Cab / Bar / Dining / Sleeper) */
+#view-switcher {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 12;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.view-pill {
+  background: rgba(11, 17, 33, 0.82);
+  border: 1px solid #354a75;
+  color: #c6d6f5;
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.view-pill:hover { border-color: var(--gold); color: #fff; }
+.view-pill.active {
+  background: rgba(34, 52, 92, 0.94);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(240, 194, 100, 0.25);
+}
+
 /* Leg Progress Floating Strip inside Viewport Top */
 #leg-progress-overlay {
   position: absolute;

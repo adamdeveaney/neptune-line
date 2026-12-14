@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Neptune Line — Isometric Art Gallery & Interior Composer</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <style>
+    html, body { overflow: auto; height: auto; min-height: 100%; background: #070b17; }
+    .gal-wrap { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .gal-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid rgba(240,194,100,0.35); padding-bottom: 14px; flex-wrap: wrap; }
+    .gal-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
+    .gal-tab { background: #141d36; border: 1px solid #2b3c63; color: #b5c6e8; padding: 8px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .gal-tab.active { background: #213057; border-color: #f0c264; color: #ffe8a8; box-shadow: 0 0 12px rgba(240,194,100,0.22); }
+    .gal-grid-wide { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .gal-grid-chars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    @media (max-width: 980px) { .gal-grid-wide { grid-template-columns: 1fr; } .gal-grid-chars { grid-template-columns: repeat(2, 1fr); } }
+    .art-card { background: #101729; border: 1px solid #263554; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .art-card.planned { opacity: 0.52; border-style: dashed; }
+    .art-img-box { position: relative; background: radial-gradient(circle at center, #182545, #080c18); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .art-img-box.wide { aspect-ratio: 16 / 9; }
+    .art-img-box.tall { height: 260px; padding: 14px; }
+    .art-img-box.prop { height: 220px; padding: 14px; }
+    .art-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+    .art-img-box.wide img { width: 100%; height: 100%; object-fit: cover; }
+    .art-meta { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .art-name { font-weight: 700; font-size: 13px; color: #f2f6ff; }
+    /* Interactive Isometric Scene Composer */
+    .composer-box { background: #101729; border: 2px solid #8c6a38; border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+    .composer-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .composer-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #060914; border-radius: 8px; overflow: hidden; border: 1px solid #30456e; }
+    .composer-stage .bg-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+    .composer-stage .prop-layer { position: absolute; width: 26%; right: 16%; bottom: 16%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.65)); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
+    .composer-stage .char-layer { position: absolute; height: 34%; bottom: 15%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.72)); pointer-events: none; }
+    .stage-caption { margin-top: 8px; font-family: var(--font-mono); font-size: 12px; color: #9eb3d9; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="gal-wrap">
+    <div class="gal-head">
+      <div>
+        <h1 class="game-logo" style="font-size:28px">THE NEPTUNE LINE · ISOMETRIC ART STUDIO</h1>
+        <div class="game-subtitle">Structured 6-Pillar Art Pipeline — Stations, Space Travel, Car Interiors, Modular Upgrades &amp; Full-Body Characters</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a class="btn btn-gold" href="index.html">🚆 Play The Neptune Line</a>
+        <a class="btn" href="ART_BIBLE.md" target="_blank">📘 Art Bible</a>
+      </div>
+    </div>
+
+    <!-- Live Isometric Scene Composer -->
+    <div class="section-heading" style="margin-top:20px">
+      <span>Live Isometric Scene Composer (Preview Characters &amp; Modular Upgrades Inside Rooms/Stations)</span>
+    </div>
+    <div class="composer-box">
+      <div class="composer-controls">
+        <label class="tiny-muted">Scene:
+          <select id="sel-scene" class="btn" onchange="updateComposer()"></select>
+        </label>
+        <label class="tiny-muted">Modular Upgrade Overlay:
+          <select id="sel-upgrade" class="btn" onchange="updateComposer()">
+            <option value="">None (Base Room)</option>
+          </select>
+        </label>
+        <label class="tiny-muted">Character Left:
+          <select id="sel-char1" class="btn" onchange="updateComposer()">
+            <option value="">None</option>
+          </select>
+        </label>
+        <label class="tiny-muted">Character Right:
+          <select id="sel-char2" class="btn" onchange="updateComposer()">
+            <option value="">None</option>
+          </select>
+        </label>
+      </div>
+      <div class="composer-stage" id="composer-stage">
+        <img id="comp-bg" class="bg-layer" alt="Scene">
+        <img id="comp-prop" class="prop-layer hidden" alt="Modular Upgrade">
+        <img id="comp-c1" class="char-layer hidden" style="left:36%;bottom:30%;height:26%" alt="Character 1">
+        <img id="comp-c2" class="char-layer hidden" style="left:51%;bottom:23%;height:26%" alt="Character 2">
+      </div>
+      <div class="stage-caption">
+        <span id="comp-info">Previewing Wave 1 Isometric Assets</span>
+        <span>All characters &amp; upgrades are transparent PNGs aligned for ~30° isometric layering</span>
+      </div>
+    </div>
+
+    <!-- Pillar Tabs -->
+    <div class="gal-tabs" id="gal-tabs"></div>
+    <div id="gal-content"></div>
+  </div>
+
+  <script>
+    let MANIFEST = null;
+    let currentTab = 'all_ready';
+
+    const TABS = [
+      { id: 'all_ready', label: '✨ Wave 1 Completed Art' },
+      { id: 'stations', label: '🏛️ Isometric Stations' },
+      { id: 'travel', label: '🌌 Space Travel Vistas' },
+      { id: 'interiors', label: '🚃 Car Interiors' },
+      { id: 'upgrades', label: '🛠️ Modular Upgrades' },
+      { id: 'characters', label: '🧍 Full-Body Characters' }
+    ];
+
+    async function boot() {
+      const res = await fetch('assets/manifest.json');
+      MANIFEST = await res.json();
+      initComposer();
+      renderTabs();
+      renderGrid();
+    }
+
+    function initComposer() {
+      const scenes = [
+        ...MANIFEST.pillars.interiors.filter(i => i.status === 'wave1'),
+        ...MANIFEST.pillars.stations.filter(s => s.status === 'wave1')
+      ];
+      const upgrades = MANIFEST.pillars.upgrades.filter(u => u.status === 'wave1');
+      const chars = [
+        ...MANIFEST.pillars.characters.captains,
+        ...MANIFEST.pillars.characters.passengers,
+        ...MANIFEST.pillars.characters.strangers
+      ].filter(c => c.status === 'wave1');
+
+      const sEl = document.getElementById('sel-scene');
+      scenes.forEach(s => {
+        const o = document.createElement('option');
+        o.value = s.file;
+        o.textContent = s.name;
+        sEl.appendChild(o);
+      });
+      // Default to Jazz Bar Car!
+      const barIdx = scenes.findIndex(s => s.id === 'bar_car_iso');
+      if (barIdx >= 0) sEl.selectedIndex = barIdx;
+
+      const uEl = document.getElementById('sel-upgrade');
+      upgrades.forEach(u => {
+        const o = document.createElement('option');
+        o.value = u.file;
+        o.textContent = u.name;
+        uEl.appendChild(o);
+      });
+      if (upgrades.length) uEl.selectedIndex = 1;
+
+      [document.getElementById('sel-char1'), document.getElementById('sel-char2')].forEach((el, idx) => {
+        chars.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c.file;
+          o.textContent = c.name;
+          el.appendChild(o);
+        });
+        if (chars.length > idx) el.selectedIndex = idx + 1;
+      });
+
+      updateComposer();
+    }
+
+    function updateComposer() {
+      const bg = document.getElementById('sel-scene').value;
+      const prop = document.getElementById('sel-upgrade').value;
+      const c1 = document.getElementById('sel-char1').value;
+      const c2 = document.getElementById('sel-char2').value;
+
+      document.getElementById('comp-bg').src = bg;
+      const pEl = document.getElementById('comp-prop');
+      pEl.classList.toggle('hidden', !prop);
+      if (prop) pEl.src = prop;
+
+      const c1El = document.getElementById('comp-c1');
+      c1El.classList.toggle('hidden', !c1);
+      if (c1) c1El.src = c1;
+
+      const c2El = document.getElementById('comp-c2');
+      c2El.classList.toggle('hidden', !c2);
+      if (c2) c2El.src = c2;
+    }
+
+    function renderTabs() {
+      document.getElementById('gal-tabs').innerHTML = TABS.map(t =>
+        `<button class="gal-tab ${currentTab === t.id ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
+      ).join('');
+    }
+
+    function setTab(id) {
+      currentTab = id;
+      renderTabs();
+      renderGrid();
+    }
+
+    function cardHTML(item, boxClass, subTag) {
+      const ready = item.status === 'wave1';
+      return `
+        <div class="art-card ${ready ? '' : 'planned'}">
+          <div class="art-img-box ${boxClass}">
+            ${ready ? `<img src="${item.file}" alt="${item.name}">` : `<div class="tiny-muted" style="text-align:center;padding:18px">Queued for Wave 2<br><code>${item.file}</code></div>`}
+          </div>
+          <div class="art-meta">
+            <div>
+              <div class="art-name">${item.name}</div>
+              <div class="tiny-muted">${subTag || item.file}</div>
+            </div>
+            <span class="badge ${ready ? 'badge-cyan' : ''}">${ready ? 'WAVE 1' : 'PLANNED'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrid() {
+      const el = document.getElementById('gal-content');
+      const p = MANIFEST.pillars;
+      const allChars = [
+        ...p.characters.captains.map(c => ({ ...c, group: 'Captain' })),
+        ...p.characters.passengers.map(c => ({ ...c, group: 'Passenger' })),
+        ...p.characters.strangers.map(c => ({ ...c, group: 'Stranger' }))
+      ];
+
+      if (currentTab === 'all_ready') {
+        el.innerHTML = `
+          <div class="section-heading"><span>🏛️ Isometric Stations (Wave 1)</span></div>
+          <div class="gal-grid-wide">${p.stations.filter(x => x.status === 'wave1').map(x => cardHTML(x, 'wide', `Act ${x.act}`)).join('')}</div>
+          <div class="section-heading"><span>🌌 Space Travel Vistas (Wave 1)</span></div>
+          <div class="gal-grid-wide">${p.travel.filter(x => x.status === 'wave1').map(x => cardHTML(x, 'wide', `Act ${x.act}`)).join('')}</div>
+          <div class="section-heading"><span>🚃 Isometric Car Interiors (Wave 1)</span></div>
+          <div class="gal-grid-wide">${p.interiors.filter(x => x.status === 'wave1').map(x => cardHTML(x, 'wide', `Car: ${x.carType}`)).join('')}</div>
+          <div class="section-heading"><span>🛠️ Modular Interior Upgrades (Transparent Isometric Props)</span></div>
+          <div class="gal-grid-chars" style="grid-template-columns:repeat(3,1fr)">${p.upgrades.filter(x => x.status === 'wave1').map(x => cardHTML(x, 'prop', `Lv.${x.level} · ${x.carType}`)).join('')}</div>
+          <div class="section-heading"><span>🧍 Full-Body Characters — Captains, Passengers &amp; Strangers</span></div>
+          <div class="gal-grid-chars">${allChars.filter(x => x.status === 'wave1').map(x => cardHTML(x, 'tall', x.group)).join('')}</div>
+        `;
+      } else if (currentTab === 'stations') {
+        el.innerHTML = `<div class="gal-grid-wide">${p.stations.map(x => cardHTML(x, 'wide', `Act ${x.act}`)).join('')}</div>`;
+      } else if (currentTab === 'travel') {
+        el.innerHTML = `<div class="gal-grid-wide">${p.travel.map(x => cardHTML(x, 'wide', `Act ${x.act}`)).join('')}</div>`;
+      } else if (currentTab === 'interiors') {
+        el.innerHTML = `<div class="gal-grid-wide">${p.interiors.map(x => cardHTML(x, 'wide', `Car: ${x.carType}`)).join('')}</div>`;
+      } else if (currentTab === 'upgrades') {
+        el.innerHTML = `<div class="gal-grid-chars" style="grid-template-columns:repeat(3,1fr)">${p.upgrades.map(x => cardHTML(x, 'prop', `Lv.${x.level} · ${x.carType}`)).join('')}</div>`;
+      } else if (currentTab === 'characters') {
+        el.innerHTML = `<div class="gal-grid-chars">${allChars.map(x => cardHTML(x, 'tall', x.group)).join('')}</div>`;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

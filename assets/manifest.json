@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "perspective": "30deg_isometric_cutaway",
+  "pillars": {
+    "stations": [
+      { "id": "venus_cloudport_iso", "name": "Venus Cloudport (Iso Platform)", "act": 1, "file": "assets/stations/venus_cloudport_iso.png", "status": "wave1", "stationId": "venus" },
+      { "id": "earth_ring_iso", "name": "Earth Orbital Ring", "act": 1, "file": "assets/stations/earth_ring_iso.png", "status": "planned", "stationId": "earth" },
+      { "id": "mars_redline_iso", "name": "Mars Redline Depot", "act": 1, "file": "assets/stations/mars_redline_iso.png", "status": "planned", "stationId": "mars" },
+      { "id": "ceres_customs_iso", "name": "Ceres Belt Customs", "act": 1, "file": "assets/stations/ceres_customs_iso.png", "status": "planned", "stationId": "ceres_hurdle" },
+      { "id": "io_forge_iso", "name": "Io Sulfur Forge", "act": 2, "file": "assets/stations/io_forge_iso.png", "status": "planned", "stationId": "io" },
+      { "id": "europa_icelock_iso", "name": "Europa Ice-Lock", "act": 2, "file": "assets/stations/europa_icelock_iso.png", "status": "planned", "stationId": "europa" },
+      { "id": "ganymede_hub_iso", "name": "Ganymede Hub", "act": 2, "file": "assets/stations/ganymede_hub_iso.png", "status": "planned", "stationId": "ganymede" },
+      { "id": "titan_docks_iso", "name": "Titan Amber Docks (Iso Platform)", "act": 2, "file": "assets/stations/titan_docks_iso.png", "status": "wave1", "stationId": "titan" },
+      { "id": "enceladus_halt_iso", "name": "Enceladus Geyser Halt", "act": 2, "file": "assets/stations/enceladus_halt_iso.png", "status": "planned", "stationId": "enceladus" },
+      { "id": "miranda_rift_iso", "name": "Miranda Rift Station", "act": 3, "file": "assets/stations/miranda_rift_iso.png", "status": "planned", "stationId": "miranda" },
+      { "id": "titania_obs_iso", "name": "Titania Observatory", "act": 3, "file": "assets/stations/titania_obs_iso.png", "status": "planned", "stationId": "titania" },
+      { "id": "proteus_relay_iso", "name": "Proteus Relay", "act": 3, "file": "assets/stations/proteus_relay_iso.png", "status": "planned", "stationId": "proteus" },
+      { "id": "neptune_terminus_iso", "name": "Neptune / Triton Terminus (Iso Platform)", "act": 3, "file": "assets/stations/neptune_terminus_iso.png", "status": "wave1", "stationId": "triton_terminus" }
+    ],
+    "travel": [
+      { "id": "venus_earth_corridor", "name": "Venus–Earth Orbital Mag-Rail", "act": 1, "file": "assets/travel/venus_earth_corridor.png", "status": "wave1" },
+      { "id": "mars_belt_run", "name": "Mars & Ceres Belt Run", "act": 1, "file": "assets/travel/mars_belt_run.png", "status": "planned" },
+      { "id": "jupiter_moons_run", "name": "Jupiter Great Red Spot Line", "act": 2, "file": "assets/travel/jupiter_moons_run.png", "status": "planned" },
+      { "id": "saturn_rings_run", "name": "Saturn Cassini Rings Run", "act": 2, "file": "assets/travel/saturn_rings_run.png", "status": "wave1" },
+      { "id": "uranus_ice_run", "name": "Uranus Tilted Rings Crossing", "act": 3, "file": "assets/travel/uranus_ice_run.png", "status": "planned" },
+      { "id": "neptune_aurora_run", "name": "Neptune Cobalt Heliopause", "act": 3, "file": "assets/travel/neptune_aurora_run.png", "status": "planned" }
+    ],
+    "interiors": [
+      { "id": "engine_cab_iso", "name": "Locomotive Engineer's Cab", "carType": "loco", "file": "assets/interiors/engine_cab_iso.png", "status": "wave1", "slots": [{ "id": "console", "x": 54, "y": 46 }] },
+      { "id": "bar_car_iso", "name": "Jazz Bar Car Interior", "carType": "bar", "file": "assets/interiors/bar_car_iso.png", "status": "wave1", "slots": [{ "id": "counter", "x": 46, "y": 54 }] },
+      { "id": "dining_car_iso", "name": "Dining Car Interior", "carType": "dining", "file": "assets/interiors/dining_car_iso.png", "status": "wave1", "slots": [{ "id": "galley", "x": 52, "y": 52 }] },
+      { "id": "sleeper_car_iso", "name": "Sleeper Car Interior", "carType": "sleeper", "file": "assets/interiors/sleeper_car_iso.png", "status": "wave1", "slots": [{ "id": "berth", "x": 50, "y": 50 }] },
+      { "id": "observation_car_iso", "name": "Observation Dome Interior", "carType": "observation", "file": "assets/interiors/observation_car_iso.png", "status": "planned", "slots": [] },
+      { "id": "hydroponics_car_iso", "name": "Hydroponics Car Interior", "carType": "hydroponics", "file": "assets/interiors/hydroponics_car_iso.png", "status": "planned", "slots": [] },
+      { "id": "cargo_car_iso", "name": "Mail & Cargo Hold Interior", "carType": "cargo", "file": "assets/interiors/cargo_car_iso.png", "status": "planned", "slots": [] },
+      { "id": "capacitor_car_iso", "name": "Aux Capacitor Bay Interior", "carType": "capacitor", "file": "assets/interiors/capacitor_car_iso.png", "status": "planned", "slots": [] },
+      { "id": "workshop_car_iso", "name": "Drone Workshop Bay Interior", "carType": "workshop", "file": "assets/interiors/workshop_car_iso.png", "status": "planned", "slots": [] }
+    ],
+    "upgrades": [
+      { "id": "bar_neon_counter_lv3", "name": "Luxury Neon Jazz Counter & Jukebox (Lv.3)", "carType": "bar", "level": 3, "file": "assets/upgrades/bar_neon_counter_lv3.png", "status": "wave1" },
+      { "id": "dining_ramen_galley_lv3", "name": "Brass Espresso & Space-Ramen Galley (Lv.3)", "carType": "dining", "level": 3, "file": "assets/upgrades/dining_ramen_galley_lv3.png", "status": "wave1" },
+      { "id": "sleeper_star_berth_lv3", "name": "Cobalt Star-View Privacy Berth Pod (Lv.3)", "carType": "sleeper", "level": 3, "file": "assets/upgrades/sleeper_star_berth_lv3.png", "status": "wave1" }
+    ],
+    "characters": {
+      "captains": [
+        { "id": "mira_full", "name": "Capt. Mira Vance (Full Body)", "captainId": "mira", "file": "assets/characters/captains/mira_full.png", "status": "wave1" },
+        { "id": "kaelen_full", "name": "Capt. Kaelen 'Spike' Sato (Full Body)", "captainId": "kaelen", "file": "assets/characters/captains/kaelen_full.png", "status": "wave1" },
+        { "id": "elena_full", "name": "Capt. Elena Rostova (Full Body)", "captainId": "elena", "file": "assets/characters/captains/elena_full.png", "status": "planned" },
+        { "id": "orson_full", "name": "Capt. Orson Bell (Full Body)", "captainId": "orson", "file": "assets/characters/captains/orson_full.png", "status": "planned" }
+      ],
+      "passengers": [
+        { "id": "jazzman_full", "name": "Miles — Space Saxophonist", "role": "Passenger / Regular", "file": "assets/characters/passengers/jazzman_full.png", "status": "wave1" },
+        { "id": "tourist_full", "name": "Lady Mireille — Europa Sightseer", "role": "VIP Passenger", "file": "assets/characters/passengers/tourist_full.png", "status": "wave1" }
+      ],
+      "strangers": [
+        { "id": "hooded_drifter_full", "name": "Hooded 999 Drifter", "role": "Mysterious Stranger", "file": "assets/characters/strangers/hooded_drifter_full.png", "status": "wave1" }
+      ]
+    }
+  }
+}
